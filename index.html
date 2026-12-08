@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="page-title">TTS2Web - 阅读器TTS转局域网网页</title>
+<link id="favicon" rel="icon" type="image/png" href="assets/tts2web/images/Icon_tts2web512x512.webp">
+<meta id="theme-color" name="theme-color" content="#c5426d">
+<meta name="description" content="TTS2Web 与 蓝光过滤&触摸过滤 应用介绍。">
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --card-bg: #ffffff;
+    --text: #1e2433;
+    --text-secondary: #5a6478;
+    --border: #e3e8f0;
+    --radius: 14px;
+    --shadow: 0 4px 20px rgba(30, 40, 80, .08);
+  }
+  body {
+    --primary: #c5426d;
+    --primary-dark: #a93559;
+    font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+  }
+  body[data-app="touchfilter"] {
+    --primary: #e79a06;
+    --primary-dark: #b97a00;
+  }
+  body[data-app="echonote"] {
+    --primary: #6f5bd6;
+    --primary-dark: #5747ad;
+  }
+  body[data-app="renting"] {
+    --primary: #1878d2;
+    --primary-dark: #0e5fa4;
+  }
+  [hidden] { display: none !important; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  /* ===== 顶部导航 ===== */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255,255,255,.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav {
+    max-width: 1080px; margin: 0 auto; padding: 12px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap;
+  }
+  .nav .logo { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; color: var(--primary); }
+  .nav .logo img { width: 30px; height: 30px; border-radius: 7px; }
+  .tabs { display: flex; gap: 8px; }
+  .tab {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 16px; border-radius: 999px;
+    border: 1px solid var(--border); background: #fff;
+    color: var(--text-secondary); font-size: 14px; cursor: pointer;
+    transition: background .2s, color .2s, border-color .2s;
+  }
+  .tab img { width: 20px; height: 20px; border-radius: 5px; }
+  .tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .lang-switch { display: flex; gap: 4px; background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 3px; }
+  .lang-btn {
+    border: none; background: transparent; padding: 4px 12px;
+    border-radius: 999px; font-size: 13px; color: var(--text-secondary); cursor: pointer;
+    transition: background .2s, color .2s;
+  }
+  .lang-btn.active { background: var(--primary); color: #fff; }
+
+  /* ===== Hero（左文右图） ===== */
+  .hero {
+    background: linear-gradient(160deg, #e6fbf3 0%, #e8f4fd 55%, #fdeef3 100%);
+    color: var(--text);
+    padding: 64px 24px 72px;
+  }
+  #view-touchfilter .hero {
+    background: linear-gradient(160deg, #f2f2f4 0%, #eaedf8 55%, #dfe5fb 100%);
+  }
+  .hero .hero-grid {
+    max-width: 1080px; margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 48px; align-items: center;
+  }
+  .hero .app-icon {
+    width: 76px; height: 76px; border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(197, 66, 109, .28);
+  }
+  #view-touchfilter .hero .app-icon {
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(231, 154, 6, .3);
+  }
+  .hero h1 { font-size: 36px; font-weight: 800; letter-spacing: 1px; margin-top: 16px; }
+  .hero .subtitle { margin-top: 14px; font-size: 17px; color: var(--text-secondary); }
+  .hero .platform-badge {
+    display: inline-block; margin-top: 26px;
+    background: #fff;
+    border: 1px solid rgba(197, 66, 109, .35);
+    color: var(--primary);
+    border-radius: 999px; padding: 8px 26px;
+    font-size: 15px;
+  }
+  #view-touchfilter .hero .platform-badge { border-color: rgba(231, 154, 6, .45); }
+  #view-echonote .hero {
+    background: linear-gradient(160deg, #f1edff 0%, #fdeef7 55%, #fff3ea 100%);
+  }
+  #view-echonote .hero .app-icon { box-shadow: 0 10px 30px rgba(111, 91, 214, .3); }
+  #view-echonote .hero .platform-badge { border-color: rgba(111, 91, 214, .4); }
+  #view-renting .hero {
+    background: linear-gradient(160deg, #fff7e8 0%, #ffeadf 55%, #ffe3ec 100%);
+  }
+  #view-renting .hero .app-icon { box-shadow: 0 10px 30px rgba(240, 140, 60, .3); }
+  #view-renting .hero .platform-badge { border-color: rgba(24, 120, 210, .4); }
+  .hero .banner {
+    display: block; width: 100%;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .dl-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    margin-top: 20px; padding: 10px 26px;
+    background: var(--primary); color: #fff;
+    border-radius: 999px; text-decoration: none;
+    font-size: 15px; font-weight: 600;
+    box-shadow: 0 6px 18px rgba(30, 40, 80, .18);
+    transition: transform .2s, background .2s;
+  }
+  .dl-btn:hover { background: var(--primary-dark); transform: translateY(-2px); }
+  .dl-btn::before { content: '▶'; font-size: 13px; }
+  @media (max-width: 900px) {
+    .hero .hero-grid { grid-template-columns: 1fr; gap: 32px; text-align: center; }
+    .hero .subtitle { max-width: 640px; margin-left: auto; margin-right: auto; }
+    .gallery figure { flex-basis: calc((100% - 48px) / 2.5); }
+  }
+
+  /* ===== 通用区块 ===== */
+  section { padding: 72px 24px; }
+  .container { max-width: 1080px; margin: 0 auto; }
+  .section-title { text-align: center; font-size: 30px; font-weight: 700; }
+  .section-desc { text-align: center; color: var(--text-secondary); margin: 10px auto 44px; max-width: 620px; }
+
+  /* ===== 截图画廊 ===== */
+  /* 轮播：单行横向滚动，3 整张 + 半张 peek */
+  .carousel { position: relative; }
+  .gallery {
+    display: flex;
+    gap: 24px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .gallery::-webkit-scrollbar { display: none; }
+  .car-btn {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    z-index: 5; width: 42px; height: 42px; border-radius: 50%;
+    border: none; background: var(--primary); color: #fff;
+    font-size: 20px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, .3);
+  }
+  .car-btn:hover { background: var(--primary-dark); }
+  .car-btn.prev { left: 10px; }
+  .car-btn.next { right: 10px; }
+  .gallery figure {
+    flex: 0 0 calc((100% - 72px) / 3.5);
+    scroll-snap-align: start;
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    transition: transform .25s, box-shadow .25s;
+  }
+  .gallery figure:hover { transform: translateY(-6px); box-shadow: 0 12px 32px rgba(30,40,80,.14); }
+  .gallery img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+
+  /* ===== 截图灯箱 ===== */
+  #lightbox {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(15, 18, 28, .82);
+    display: flex; align-items: center; justify-content: center;
+    padding: 4vh 4vw;
+    cursor: zoom-out;
+  }
+  #lightbox img {
+    max-width: 100%; max-height: 92vh;
+    border-radius: 10px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+    cursor: default;
+  }
+  .lb-close {
+    position: absolute; top: 18px; right: 22px;
+    width: 40px; height: 40px; border-radius: 50%;
+    border: none; background: rgba(255, 255, 255, .14); color: #fff;
+    font-size: 22px; line-height: 1; cursor: pointer;
+  }
+  .lb-close:hover { background: rgba(255, 255, 255, .28); }
+
+  /* ===== 功能特色 ===== */
+  .features { background: #fff; }
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 22px;
+  }
+  .feature-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 26px 24px;
+    transition: transform .25s, box-shadow .25s;
+  }
+  .feature-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .feature-card .icon { font-size: 26px; margin-bottom: 10px; }
+  .feature-card h3 { font-size: 18px; margin-bottom: 8px; }
+  .feature-card p { font-size: 14.5px; color: var(--text-secondary); }
+
+  /* ===== 使用教程 ===== */
+  .steps { display: grid; gap: 16px; max-width: 760px; margin: 0 auto; }
+  .step {
+    display: flex; gap: 18px; align-items: flex-start;
+    background: #fff; border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px 24px;
+  }
+  .step .num {
+    flex-shrink: 0; width: 34px; height: 34px;
+    background: var(--primary); color: #fff;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 16px;
+  }
+  .step h4 { font-size: 16px; margin-bottom: 4px; }
+  .step p { font-size: 14.5px; color: var(--text-secondary); }
+
+  /* ===== 隐私声明 ===== */
+  .privacy { background: #fff; }
+  .privacy-box {
+    max-width: 760px; margin: 0 auto;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 30px 32px;
+  }
+  .privacy-box h3 { font-size: 17px; margin: 16px 0 6px; }
+  .privacy-box h3:first-child { margin-top: 0; }
+  .privacy-box p { font-size: 14.5px; color: var(--text-secondary); }
+
+  /* ===== 行动号召 ===== */
+  .cta { background: var(--primary); color: #fff; text-align: center; }
+  .cta p { font-size: 20px; font-weight: 700; padding: 8px 0; }
+
+  /* ===== 页脚 ===== */
+  footer {
+    background: #1e2433; color: #9aa3b5;
+    text-align: center; padding: 30px 24px;
+    font-size: 14px;
+  }
+
+  @media (max-width: 640px) {
+    .hero { padding: 48px 16px 56px; }
+    .hero h1 { font-size: 28px; }
+    .hero .subtitle { font-size: 16px; }
+    .nav { justify-content: center; }
+    .tab { padding: 6px 12px; font-size: 13px; }
+    section { padding: 52px 16px; }
+    .gallery figure { flex-basis: calc((100% - 24px) / 1.5); }
+  }
+</style>
+</head>
+<body data-app="tts2web">
+
+<header>
+  <nav class="nav">
+    <div class="logo"><img id="brand-icon" src="assets/tts2web/images/Icon_tts2web512x512.webp" alt="应用图标"><span id="brand-name">TTS2Web</span></div>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-app="tts2web" role="tab" aria-selected="true"><img src="assets/tts2web/images/Icon_tts2web512x512.webp" alt="">TTS2Web</button>
+      <button class="tab" data-app="touchfilter" role="tab" aria-selected="false"><img src="assets/touch_filter/images/logo.webp" alt=""><span data-i18n="tab.touchfilter">蓝光&amp;触摸过滤</span></button>
+      <button class="tab" data-app="echonote" role="tab" aria-selected="false"><img src="assets/echo_note/images/logo.webp" alt="">EchoNote</button>
+      <button class="tab" data-app="renting" role="tab" aria-selected="false"><img src="assets/renting_note/images/logo.webp" alt=""><span data-i18n="tab.renting">租房笔记</span></button>
+    </div>
+    <div class="lang-switch" role="group" aria-label="语言切换">
+      <button class="lang-btn" data-lang="zh">中</button>
+      <button class="lang-btn" data-lang="en">EN</button>
+    </div>
+  </nav>
+</header>
+
+<main>
+<!-- ================= TTS2Web ================= -->
+<div class="app-view" id="view-tts2web">
+
+  <section class="hero">
+    <div class="hero-grid">
+      <div class="hero-text">
+        <img class="app-icon" src="assets/tts2web/images/Icon_tts2web512x512.webp" alt="TTS2Web 应用图标" data-i18n-alt="t.icon.alt">
+        <h1>TTS2Web</h1>
+        <p class="subtitle" data-i18n="t.hero.sub">将阅读器 TTS 朗读文本转换为局域网网页，方便在电脑或其它设备上浏览阅读。</p>
+        <span class="platform-badge" data-i18n="t.badge">📱 Android 本地 TTS 服务工具</span>
+        <br>
+        <a class="dl-btn" href="https://play.google.com/store/apps/details?id=com.dev.gxrxij.tts2html" target="_blank" rel="noopener"><span data-i18n="common.download">在 Google Play 下载</span></a>
+      </div>
+      <img class="banner" src="assets/tts2web/images/Top-ar.webp" alt="TTS2Web 示意：TTS 朗读转局域网网页" data-i18n-alt="t.banner.alt">
+    </div>
+  </section>
+
+  <section id="tts2web-screenshots">
+    <div class="container">
+      <h2 class="section-title" data-i18n="common.screenshots">应用截图</h2>
+      <p class="section-desc" data-i18n="t.scr.desc">简洁直观的操作界面，轻松管理你的朗读与阅读设置。</p>
+      <div class="carousel">
+        <button class="car-btn prev" aria-label="上一张">‹</button>
+        <div class="gallery">
+          <figure><img src="assets/tts2web/images/zh/zh_1.webp" data-en-src="assets/tts2web/images/en/en_1.webp" alt="TTS2Web 截图 1" data-i18n-alt="t.scr.1" loading="lazy"></figure>
+          <figure><img src="assets/tts2web/images/zh/zh_2.webp" data-en-src="assets/tts2web/images/en/en_2.webp" alt="TTS2Web 截图 2" data-i18n-alt="t.scr.2" loading="lazy"></figure>
+          <figure><img src="assets/tts2web/images/zh/zh_3.webp" data-en-src="assets/tts2web/images/en/en_3.webp" alt="TTS2Web 截图 3" data-i18n-alt="t.scr.3" loading="lazy"></figure>
+          <figure><img src="assets/tts2web/images/zh/zh_4.webp" data-en-src="assets/tts2web/images/en/en_4.webp" alt="TTS2Web 截图 4" data-i18n-alt="t.scr.4" loading="lazy"></figure>
+        </div>
+        <button class="car-btn next" aria-label="下一张">›</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tts2web-features" class="features">
+    <div class="container">
+      <h2 class="section-title" data-i18n="t.feat.title">核心功能特色</h2>
+      <p class="section-desc" data-i18n="t.feat.desc">专为小说爱好者与阅读极客打造的创新型工具。</p>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="icon">🔄</div>
+          <h3 data-i18n="t.f1.h">跨设备同步网页阅读</h3>
+          <p data-i18n="t.f1.p">在手机上启动阅读软件朗读，即可在电脑、iPad 或大屏设备上同步浏览网页内容，轻松解锁大屏看书新姿势。</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">⚙️</div>
+          <h3 data-i18n="t.f2.h">标准系统 TTS 引擎集成</h3>
+          <p data-i18n="t.f2.p">作为标准 Android TTS 引擎运行，无需复杂配置，只需在手机系统设置或阅读软件中选择本引擎，即可无缝接管朗读文本。</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">🌐</div>
+          <h3 data-i18n="t.f3.h">轻量级局域网 Web 服务器</h3>
+          <p data-i18n="t.f3.p">内置高效 HTTP 服务器（默认端口 7788，支持自动避让占用端口）。所有数据均在局域网内传输，无需连接外网，零数据上传，完全保护您的阅读隐私。</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">📐</div>
+          <h3 data-i18n="t.f4.h">高度自定义排版计算</h3>
+          <p data-i18n="t.f4.p">支持自定义测量宽度、测量字体大小、网页行数、行高以及 CSS 样式外观。精准计算排版，生成符合您阅读习惯的分页效果。</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">📖</div>
+          <h3 data-i18n="t.f5.h">顺滑的点击翻页与智能缓存</h3>
+          <p data-i18n="t.f5.p">网页端支持经典的左右区域点击翻页（点击右侧向后翻页，点击左侧向前翻页）。内置多页智能缓存机制，前后翻阅顺畅无卡顿。</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">🔋</div>
+          <h3 data-i18n="t.f6.h">后台稳定运行</h3>
+          <p data-i18n="t.f6.p">支持前台通知服务，确保 TTS 服务器在后台持续稳定提供服务，防止系统误杀。</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">🗂️</div>
+          <h3 data-i18n="t.f7.h">多配置预设切换</h3>
+          <p data-i18n="t.f7.p">支持创建、保存并随时切换不同的排版预设，满足不同设备与不同场景下的阅读需求。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tts2web-tutorial">
+    <div class="container">
+      <h2 class="section-title" data-i18n="t.tut.title">使用教程</h2>
+      <p class="section-desc" data-i18n="t.tut.desc">五步开启大屏网页阅读体验。</p>
+      <div class="steps">
+        <div class="step">
+          <div class="num">1</div>
+          <div>
+            <h4 data-i18n="t.s1.h">授权通知权限</h4>
+            <p data-i18n="t.s1.p">确保 TTS 服务器可在后台稳定运行并显示状态通知。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <div>
+            <h4 data-i18n="t.s2.h">配置服务端口</h4>
+            <p data-i18n="t.s2.p">设置服务器端口（默认 7788，若被占用会自动顺延）。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">3</div>
+          <div>
+            <h4 data-i18n="t.s3.h">调整外观参数</h4>
+            <p data-i18n="t.s3.p">选择或新建配置预设，调整测量宽度、行数、字号与行高，点击"保存当前设置"。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">4</div>
+          <div>
+            <h4 data-i18n="t.s4.h">切换 TTS 引擎</h4>
+            <p data-i18n="t.s4.p">在系统 TTS 设置或任意支持系统 TTS 的阅读软件中，选择 TTS2Web 作为朗读引擎。</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="num">5</div>
+          <div>
+            <h4 data-i18n="t.s5.h">开始朗读与浏览</h4>
+            <p data-i18n="t.s5.p">在阅读软件中开启朗读，然后在同一局域网下的电脑或平板浏览器中打开提示的 IP 地址（如 http://192.168.1.x:7788），即可开启网页阅读！</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tts2web-privacy" class="privacy">
+    <div class="container">
+      <h2 class="section-title" data-i18n="t.priv.title">隐私与安全声明</h2>
+      <div class="privacy-box">
+        <h3 data-i18n="t.p1.h">🔒 本地文本处理</h3>
+        <p data-i18n="t.p1.p">TTS2Web 的网页服务与文本转换完全在本地及局域网内完成，应用不会收集、存储或上传您的任何阅读文本与个人阅读数据。</p>
+        <h3 data-i18n="t.p2.h">📢 广告与合规</h3>
+        <p data-i18n="t.p2.p">本应用集成了 Google AdMob 广告服务与 UMP 隐私合规组件，可能会依法收集用于广告展示及必要诊断的设备标识信息，详见 Google 广告隐私政策。</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ================= 蓝光过滤&触摸过滤 ================= -->
+<div class="app-view" id="view-touchfilter" hidden>
+
+  <section class="hero">
+    <div class="hero-grid">
+      <div class="hero-text">
+        <img class="app-icon" src="assets/touch_filter/images/logo.webp" alt="蓝光过滤&触摸过滤 应用图标" data-i18n-alt="b.icon.alt">
+        <h1 data-i18n="b.hero.name">蓝光过滤&amp;触摸过滤</h1>
+        <p class="subtitle" data-i18n="b.hero.sub">智能防误触、蓝光护眼滤镜与多功能悬浮效率助手。</p>
+        <span class="platform-badge" data-i18n="b.badge">📱 Android 智能屏幕辅助工具</span>
+        <br>
+        <a class="dl-btn" href="https://play.google.com/store/apps/details?id=com.dev.gxrxij.touchfilter" target="_blank" rel="noopener"><span data-i18n="common.download">在 Google Play 下载</span></a>
+      </div>
+      <img class="banner" src="assets/touch_filter/images/zh/zh-top.webp" data-en-src="assets/touch_filter/images/en/en-top.webp" alt="蓝光过滤&触摸过滤 示意：智能防误触护眼" data-i18n-alt="b.banner.alt">
+    </div>
+  </section>
+
+  <section id="touchfilter-screenshots">
+    <div class="container">
+      <h2 class="section-title" data-i18n="common.screenshots">应用截图</h2>
+      <p class="section-desc" data-i18n="b.scr.desc">解决您的日常困扰：误触与用眼疲劳！</p>
+      <div class="carousel">
+        <button class="car-btn prev" aria-label="上一张">‹</button>
+        <div class="gallery">
+          <figure><img src="assets/touch_filter/images/zh/zh-0.webp" data-en-src="assets/touch_filter/images/en/en-0.webp" alt="蓝光过滤&触摸过滤 截图 1" data-i18n-alt="b.scr.1" loading="lazy"></figure>
+          <figure><img src="assets/touch_filter/images/zh/zh-3.webp" data-en-src="assets/touch_filter/images/en/en-3.webp" alt="蓝光过滤&触摸过滤 截图 2" data-i18n-alt="b.scr.2" loading="lazy"></figure>
+          <figure><img src="assets/touch_filter/images/zh/zh-4.webp" data-en-src="assets/touch_filter/images/en/en-4.webp" alt="蓝光过滤&触摸过滤 截图 3" data-i18n-alt="b.scr.3" loading="lazy"></figure>
+          <figure><img src="assets/touch_filter/images/zh/zh-5.webp" data-en-src="assets/touch_filter/images/en/en-5.webp" alt="蓝光过滤&触摸过滤 截图 4" data-i18n-alt="b.scr.4" loading="lazy"></figure>
+          <figure><img src="assets/touch_filter/images/zh/zh-6.webp" data-en-src="assets/touch_filter/images/en/en-6.webp" alt="蓝光过滤&触摸过滤 截图 5" data-i18n-alt="b.scr.5" loading="lazy"></figure>
+          <figure><img src="assets/touch_filter/images/zh/zh-7.webp" data-en-src="assets/touch_filter/images/en/en-7.webp" alt="蓝光过滤&触摸过滤 截图 6" data-i18n-alt="b.scr.6" loading="lazy"></figure>
+          <figure><img src="assets/touch_filter/images/zh/zh-8.webp" data-en-src="assets/touch_filter/images/en/en-8.webp" alt="蓝光过滤&触摸过滤 截图 7" data-i18n-alt="b.scr.7" loading="lazy"></figure>
+        </div>
+        <button class="car-btn next" aria-label="下一张">›</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="touchfilter-features" class="features">
+    <div class="container">
+      <h2 class="section-title" data-i18n="b.feat.title">核心功能亮点</h2>
+      <p class="section-desc" data-i18n="b.feat.desc">集成智能防误触、护眼滤镜与悬浮效率，全面提升 Android 使用体验。</p>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="icon">🖐️</div>
+          <h3 data-i18n="b.f1.h">智能触摸屏蔽</h3>
+          <p data-i18n="b.f1.p">在屏幕上方添加可自定义的保护层，锁定特定区域触摸，防止误触。双指缩放调整大小、侧边滑动调整位置；"侧滑"手势可临时解除锁定，到时自动恢复。看电影、游戏挂机、防儿童乱点皆宜。</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">👁️</div>
+          <h3 data-i18n="b.f2.h">专业蓝光过滤</h3>
+          <p data-i18n="b.f2.p">支持 0% 到 100% 精准透明度调节，模拟最自然的护眼色温。有效过滤有害蓝光，缓解长时间用眼的刺痛与干涩感，帮助改善睡眠质量。</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">⏱️</div>
+          <h3 data-i18n="b.f3.h">效率悬浮工具</h3>
+          <p data-i18n="b.f3.p">悬浮时钟、秒表、番茄钟随时可用：单击开始/暂停、双击重置、长按返回。番茄钟 🍅 工作 / ☕ 休息自动循环，支持自定义时长与提示音。</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">⚡</div>
+          <h3 data-i18n="b.f4.h">极致便捷的交互设计</h3>
+          <p data-i18n="b.f4.p">系统级集成"快捷设置"磁贴，一键开关极速响应；常驻通知栏实时监控与调整当前状态，操作随手可得。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="container">
+      <p data-i18n="b.cta">立即下载体验，开启更智能、更护眼的移动生活！</p>
+    </div>
+  </section>
+
+</div>
+
+<!-- ================= EchoNote ================= -->
+<div class="app-view" id="view-echonote" hidden>
+
+  <section class="hero">
+    <div class="hero-grid">
+      <div class="hero-text">
+        <img class="app-icon" src="assets/echo_note/images/logo.webp" alt="EchoNote 应用图标" data-i18n-alt="e.icon.alt">
+        <h1>EchoNote</h1>
+        <p class="subtitle" data-i18n="e.hero.sub">即刻捕捉灵感。用语音和卡片回顾您的知识。</p>
+        <span class="platform-badge" data-i18n="e.badge">📱 Android 个人知识笔记工具</span>
+        <br>
+        <a class="dl-btn" href="https://play.google.com/store/apps/details?id=com.dev.gxrxij.echonote" target="_blank" rel="noopener"><span data-i18n="common.download">在 Google Play 下载</span></a>
+      </div>
+      <img class="banner" src="assets/echo_note/images/zh/TopImage-zh.webp" data-en-src="assets/echo_note/images/en/TopImage-en.webp" alt="EchoNote 示意：捕捉灵感与回顾知识" data-i18n-alt="e.banner.alt">
+    </div>
+  </section>
+
+  <section id="echonote-screenshots">
+    <div class="container">
+      <h2 class="section-title" data-i18n="common.screenshots">应用截图</h2>
+      <p class="section-desc" data-i18n="e.scr.desc">捕捉、管理并重温那些珍贵的想法碎片。</p>
+      <div class="carousel">
+        <button class="car-btn prev" aria-label="上一张">‹</button>
+        <div class="gallery">
+          <figure><img src="assets/echo_note/images/zh/zh-1.webp" data-en-src="assets/echo_note/images/en/en-1.webp" alt="EchoNote 截图 1" data-i18n-alt="e.scr.1" loading="lazy"></figure>
+          <figure><img src="assets/echo_note/images/zh/zh-2.webp" data-en-src="assets/echo_note/images/en/en-2.webp" alt="EchoNote 截图 2" data-i18n-alt="e.scr.2" loading="lazy"></figure>
+          <figure><img src="assets/echo_note/images/zh/zh-3.webp" data-en-src="assets/echo_note/images/en/en-3.webp" alt="EchoNote 截图 3" data-i18n-alt="e.scr.3" loading="lazy"></figure>
+          <figure><img src="assets/echo_note/images/zh/zh-4.webp" data-en-src="assets/echo_note/images/en/en-4.webp" alt="EchoNote 截图 4" data-i18n-alt="e.scr.4" loading="lazy"></figure>
+          <figure><img src="assets/echo_note/images/zh/zh-5.webp" data-en-src="assets/echo_note/images/en/en-5.webp" alt="EchoNote 截图 5" data-i18n-alt="e.scr.5" loading="lazy"></figure>
+          <figure><img src="assets/echo_note/images/zh/zh-6.webp" data-en-src="assets/echo_note/images/en/en-6.webp" alt="EchoNote 截图 6" data-i18n-alt="e.scr.6" loading="lazy"></figure>
+        </div>
+        <button class="car-btn next" aria-label="下一张">›</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="echonote-features" class="features">
+    <div class="container">
+      <h2 class="section-title" data-i18n="e.feat.title">核心功能亮点</h2>
+      <p class="section-desc" data-i18n="e.feat.desc">不仅仅是笔记应用，更是您的个人知识内化助推器。</p>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="icon">✍️</div>
+          <h3 data-i18n="e.f1.h">快速捕捉，无处不在</h3>
+          <p data-i18n="e.f1.p">无论您在浏览网页还是使用其他应用，只需通过系统的"分享"功能，即可将任何文本一键发送到 EchoNote。无需切换应用，灵感捕捉快人一步，让任何想法都不再丢失。</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">🔀</div>
+          <h3 data-i18n="e.f2.h">随机回顾，邂逅遗忘</h3>
+          <p data-i18n="e.f2.p">独创的【随机模式】像抽认卡一样，随时随机展示一条过往笔记，在不经意间与旧知识重逢，激发新的思考，实现知识的"回响"与内化。</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">🔄</div>
+          <h3 data-i18n="e.f3.h">局域网同步，安全便捷</h3>
+          <p data-i18n="e.f3.p">无需依赖云服务，即可在同一 Wi-Fi 的不同设备间同步笔记。一台设备开启服务，另一台输入其 IP 地址即可完成合并与同步，全程在私有网络中进行，安全且由您掌控。</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">🗣️</div>
+          <h3 data-i18n="e.f4.h">文本转语音，随时"听"笔记</h3>
+          <p data-i18n="e.f4.p">内置强大的文本转语音功能，一键朗读选中的笔记。通勤、健身或做家务时随时随地"听"笔记，让知识吸收更高效。</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">🔍</div>
+          <h3 data-i18n="e.f5.h">强大筛选与排序</h3>
+          <p data-i18n="e.f5.p">根据自定义的【类型】或【来源】快速过滤笔记，支持按时间升序或降序排列，让信息组织井然有序、一目了然。</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">📤</div>
+          <h3 data-i18n="e.f6.h">轻松导入与导出</h3>
+          <p data-i18n="e.f6.p">通过自定义文件格式轻松导入和导出全部笔记，定期备份或新旧设备迁移都轻而易举，绝无后顾之忧。</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">🎨</div>
+          <h3 data-i18n="e.f7.h">简洁设计，专注内容</h3>
+          <p data-i18n="e.f7.p">采用 Material You 设计语言，界面干净整洁、无冗余元素，让您专注于最重要的思想与知识。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="container">
+      <p data-i18n="e.cta">停止无休止的收藏，开始有效的回顾。立即下载 EchoNote，让每一个想法都产生持久的回响！</p>
+    </div>
+  </section>
+
+</div>
+
+<!-- ================= 租房笔记 ================= -->
+<div class="app-view" id="view-renting" hidden>
+
+  <section class="hero">
+    <div class="hero-grid">
+      <div class="hero-text">
+        <img class="app-icon" src="assets/renting_note/images/logo.webp" alt="租房笔记 应用图标" data-i18n-alt="r.icon.alt">
+        <h1 data-i18n="r.hero.name">租房笔记</h1>
+        <p class="subtitle" data-i18n="r.hero.sub">简洁易用的租房信息记录与对比工具。</p>
+        <span class="platform-badge" data-i18n="r.badge">📱 Android 租房信息工具</span>
+        <br>
+        <a class="dl-btn" href="https://play.google.com/store/apps/details?id=com.dev.gxrxij.rentingnotes" target="_blank" rel="noopener"><span data-i18n="common.download">在 Google Play 下载</span></a>
+      </div>
+      <img class="banner" src="assets/renting_note/images/zh/TopImage-zh.webp" data-en-src="assets/renting_note/images/en/TopImage-en.webp" alt="租房笔记 示意：房源记录与对比" data-i18n-alt="r.banner.alt">
+    </div>
+  </section>
+
+  <section id="renting-screenshots">
+    <div class="container">
+      <h2 class="section-title" data-i18n="common.screenshots">应用截图</h2>
+      <p class="section-desc" data-i18n="r.scr.desc">在看房过程中，您是否经常感到头脑混乱，难以记住每处房源的细节？</p>
+      <div class="carousel">
+        <button class="car-btn prev" aria-label="上一张">‹</button>
+        <div class="gallery">
+          <figure><img src="assets/renting_note/images/zh/zh_1.webp" data-en-src="assets/renting_note/images/en/en_1.webp" alt="租房笔记 截图 1" data-i18n-alt="r.scr.1" loading="lazy"></figure>
+          <figure><img src="assets/renting_note/images/zh/zh_2.webp" data-en-src="assets/renting_note/images/en/en_2.webp" alt="租房笔记 截图 2" data-i18n-alt="r.scr.2" loading="lazy"></figure>
+          <figure><img src="assets/renting_note/images/zh/zh_3.webp" data-en-src="assets/renting_note/images/en/en_3.webp" alt="租房笔记 截图 3" data-i18n-alt="r.scr.3" loading="lazy"></figure>
+          <figure><img src="assets/renting_note/images/zh/zh_4.webp" data-en-src="assets/renting_note/images/en/en_4.webp" alt="租房笔记 截图 4" data-i18n-alt="r.scr.4" loading="lazy"></figure>
+          <figure><img src="assets/renting_note/images/zh/zh_5.webp" data-en-src="assets/renting_note/images/en/en_5.webp" alt="租房笔记 截图 5" data-i18n-alt="r.scr.5" loading="lazy"></figure>
+        </div>
+        <button class="car-btn next" aria-label="下一张">›</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="renting-features" class="features">
+    <div class="container">
+      <h2 class="section-title" data-i18n="r.feat.title">主要功能</h2>
+      <p class="section-desc" data-i18n="r.feat.desc">这款应用将帮助您有条理地管理所有看房信息。</p>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="icon">📝</div>
+          <h3 data-i18n="r.f1.h">详细记录</h3>
+          <p data-i18n="r.f1.p">记录房东信息、联系电话、租金押金、各种杂费（中介费、网费等）。</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">🏠</div>
+          <h3 data-i18n="r.f2.h">房屋详情</h3>
+          <p data-i18n="r.f2.p">涵盖房屋类型（公寓、民房、合租等）、装修情况、楼层、房间数等。</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">⭐</div>
+          <h3 data-i18n="r.f3.h">评分系统</h3>
+          <p data-i18n="r.f3.p">从舒适度、空间、采光、卫生、信号、隐私、位置等多个维度对房源进行打分。</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">🧺</div>
+          <h3 data-i18n="r.f4.h">设施管理</h3>
+          <p data-i18n="r.f4.p">勾选配套设施，如阳台、厨房、冰箱、洗衣机、空调等。</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">📷</div>
+          <h3 data-i18n="r.f5.h">拍照留存</h3>
+          <p data-i18n="r.f5.p">直接为房源拍照，记录真实样貌。</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">🔍</div>
+          <h3 data-i18n="r.f6.h">搜索与筛选</h3>
+          <p data-i18n="r.f6.p">通过电话号码快速找到对应的租房记录。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="container">
+      <p data-i18n="r.cta">无论是正在寻找新家还是在进行多方对比，租房笔记都是您的得力助手，让您的租房决策更加明智、轻松。</p>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <p data-i18n="footer.names">TTS2Web · 蓝光过滤&amp;触摸过滤 · EchoNote · 租房笔记</p>
+</footer>
+
+<div id="lightbox" hidden>
+  <button class="lb-close" aria-label="关闭">×</button>
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+  // ===== 英文文案（中文取 HTML 默认文本） =====
+  const EN = {
+    'tab.touchfilter': 'Blue Light & Touch Filter',
+    'common.screenshots': 'App Screenshots',
+    'footer.names': 'TTS2Web · Blue Light & Touch Filter · EchoNote · Renting Notes',
+    'common.download': 'Get it on Google Play',
+    'tab.renting': 'Renting Notes',
+    'r.hero.name': 'Renting Notes',
+    'r.icon.alt': 'Renting Notes app icon',
+    'r.banner.alt': 'Renting Notes concept: record & compare properties',
+    'r.hero.sub': 'Simple and easy to use tool for recording and comparing rental information.',
+    'r.badge': '📱 Android Rental Info Tool',
+    'r.scr.desc': 'During the house hunting process, do you often feel overwhelmed and find it difficult to remember the details of each property?',
+    'r.scr.1': 'Renting Notes screenshot 1', 'r.scr.2': 'Renting Notes screenshot 2',
+    'r.scr.3': 'Renting Notes screenshot 3', 'r.scr.4': 'Renting Notes screenshot 4',
+    'r.scr.5': 'Renting Notes screenshot 5',
+    'r.feat.title': 'Key Features',
+    'r.feat.desc': 'This app helps you organize all your viewing information efficiently.',
+    'r.f1.h': 'Detailed Records',
+    'r.f1.p': 'Keep track of landlord info, contact numbers, rent, deposits, and various fees (agency, internet, etc.).',
+    'r.f2.h': 'Property Details',
+    'r.f2.p': 'Includes house type (apartment, house, shared flat, etc.), furnishing status, floor, and room counts.',
+    'r.f3.h': 'Rating System',
+    'r.f3.p': 'Rate properties from multiple dimensions like comfort, space, lighting, hygiene, signal, privacy, and location.',
+    'r.f4.h': 'Amenities Management',
+    'r.f4.p': 'Check off included facilities like balcony, kitchen, fridge, washing machine, air conditioner, etc.',
+    'r.f5.h': 'Photo Capture',
+    'r.f5.p': 'Take photos of the property directly to record its actual appearance.',
+    'r.f6.h': 'Search and Filter',
+    'r.f6.p': 'Quickly find specific rental records via phone numbers.',
+    'r.cta': 'Whether you are searching for a new home or making a final comparison, Renting Notes is your ideal assistant for making smarter, easier rental decisions.',
+
+    't.icon.alt': 'TTS2Web app icon',
+    't.banner.alt': 'TTS2Web concept: reader TTS to LAN web pages',
+    't.hero.sub': 'Turn reader TTS into LAN web pages — read comfortably on your PC or other devices.',
+    't.badge': '📱 Android Local TTS Service Tool',
+    't.scr.desc': 'A clean, intuitive interface to manage your reading & TTS settings.',
+    't.scr.1': 'TTS2Web screenshot 1', 't.scr.2': 'TTS2Web screenshot 2',
+    't.scr.3': 'TTS2Web screenshot 3', 't.scr.4': 'TTS2Web screenshot 4',
+    't.feat.title': 'Key Features',
+    't.feat.desc': 'An innovative tool built for novel lovers and reading geeks.',
+    't.f1.h': 'Cross-Device Web Reading',
+    't.f1.p': 'Start reading aloud on your phone and browse the synced web page on your PC, iPad or any large screen — a brand-new way to read on big displays.',
+    't.f2.h': 'Standard System TTS Engine',
+    't.f2.p': 'Runs as a standard Android TTS engine with zero complex setup: just pick it in system settings or your reading app and it seamlessly takes over the read-aloud text.',
+    't.f3.h': 'Lightweight LAN Web Server',
+    't.f3.p': 'Built-in efficient HTTP server (port 7788 by default, auto-skipping occupied ports). All data stays on your LAN — no internet required, zero uploads, complete reading privacy.',
+    't.f4.h': 'Highly Customizable Layout',
+    't.f4.p': 'Customize measure width, font size, page lines, line height and CSS appearance. Precise typesetting generates pagination that fits your reading habits.',
+    't.f5.h': 'Smooth Tap Paging & Smart Cache',
+    't.f5.p': 'Classic tap-to-page web view (tap right to go forward, left to go back). Built-in multi-page smart caching keeps browsing smooth and lag-free.',
+    't.f6.h': 'Stable Background Service',
+    't.f6.p': 'A foreground notification service keeps the TTS server running steadily in the background and prevents the system from killing it.',
+    't.f7.h': 'Multiple Layout Presets',
+    't.f7.p': 'Create, save and switch between layout presets to fit different devices and scenarios.',
+    't.tut.title': 'Tutorial',
+    't.tut.desc': 'Five steps to start reading on a big screen.',
+    't.s1.h': 'Grant Notification Permission',
+    't.s1.p': 'Ensures the TTS server runs stably in the background with a status notification.',
+    't.s2.h': 'Set the Server Port',
+    't.s2.p': 'Choose the server port (7788 by default; automatically shifted if occupied).',
+    't.s3.h': 'Tune Appearance',
+    't.s3.p': 'Pick or create a preset, adjust measure width, lines, font size and line height, then tap "Save current settings".',
+    't.s4.h': 'Switch TTS Engine',
+    't.s4.p': 'Select TTS2Web as the read-aloud engine in system TTS settings or any reading app that supports system TTS.',
+    't.s5.h': 'Read & Browse',
+    't.s5.p': 'Start reading aloud in your reading app, then open the shown IP address (e.g. http://192.168.1.x:7788) in a browser on your PC or tablet on the same LAN. Happy reading!',
+    't.priv.title': 'Privacy & Security',
+    't.p1.h': '🔒 Local Text Processing',
+    't.p1.p': 'Web service and text conversion happen entirely locally and on your LAN. The app never collects, stores or uploads your reading text or personal data.',
+    't.p2.h': '📢 Ads & Compliance',
+    't.p2.p': 'This app integrates Google AdMob ads and the UMP consent component, which may collect device identifiers for ads and necessary diagnostics as required by law. See the Google Ads privacy policy.',
+
+    'b.icon.alt': 'Blue Light & Touch Filter app icon',
+    'b.banner.alt': 'Blue Light & Touch Filter concept: anti-mistouch & eye care',
+    'b.hero.name': 'Blue Light & Touch Filter',
+    'b.hero.sub': 'Smart anti-mistouch, blue-light eye-care filter and versatile floating productivity tools.',
+    'b.badge': '📱 Android Smart Screen Assistant',
+    'b.scr.desc': 'Solve your daily annoyances: mistouch and eye strain!',
+    'b.scr.1': 'Blue Light & Touch Filter screenshot 1', 'b.scr.2': 'Blue Light & Touch Filter screenshot 2',
+    'b.scr.3': 'Blue Light & Touch Filter screenshot 3', 'b.scr.4': 'Blue Light & Touch Filter screenshot 4',
+    'b.scr.5': 'Blue Light & Touch Filter screenshot 5', 'b.scr.6': 'Blue Light & Touch Filter screenshot 6',
+    'b.scr.7': 'Blue Light & Touch Filter screenshot 7',
+    'b.feat.title': 'Feature Highlights',
+    'b.feat.desc': 'Smart anti-mistouch, eye-care filter and floating tools all in one, upgrading your Android experience.',
+    'b.f1.h': 'Smart Touch Blocking',
+    'b.f1.p': 'Add a fully customizable protection layer that locks touch events in specific areas to prevent mistouch. Pinch to resize, slide the edge to reposition; a side-swipe gesture temporarily unlocks, then auto-re-locks. Perfect for movies, idle gaming and keeping kids from tapping.',
+    'b.f2.h': 'Professional Blue-Light Filter',
+    'b.f2.p': 'Precise 0%–100% opacity adjustment simulates the most natural eye-care color temperature. Filters harmful blue light, eases stinging and dryness from long screen time and helps improve sleep quality.',
+    'b.f3.h': 'Floating Productivity Tools',
+    'b.f3.p': 'Floating clock, stopwatch and pomodoro on top of any app: tap to start/pause, double-tap to reset, long-press to go back. Pomodoro cycles 🍅 work / ☕ break automatically with customizable durations and chimes.',
+    'b.f4.h': 'Ultra-Convenient Interactions',
+    'b.f4.p': 'System-level Quick Settings tile for one-tap on/off with instant response; a persistent notification monitors and adjusts the current state at a glance.',
+    'b.cta': 'Download now and enjoy a smarter, eye-friendly mobile life!',
+
+    'e.icon.alt': 'EchoNote app icon',
+    'e.banner.alt': 'EchoNote concept: capture inspiration, relive knowledge',
+    'e.hero.sub': 'Capture inspiration instantly. Relive your knowledge with voice and cards.',
+    'e.badge': '📱 Android Personal Knowledge Notes',
+    'e.scr.desc': 'Capture, organize and relive your precious idea fragments.',
+    'e.scr.1': 'EchoNote screenshot 1', 'e.scr.2': 'EchoNote screenshot 2',
+    'e.scr.3': 'EchoNote screenshot 3', 'e.scr.4': 'EchoNote screenshot 4',
+    'e.scr.5': 'EchoNote screenshot 5', 'e.scr.6': 'EchoNote screenshot 6',
+    'e.feat.title': 'Feature Highlights',
+    'e.feat.desc': 'More than a notes app — a booster for internalizing your knowledge.',
+    'e.f1.h': 'Capture Anywhere, Instantly',
+    'e.f1.p': 'Browsing or using any app, send any text to EchoNote in one tap via the system Share sheet. No app switching — catch inspiration faster and never lose an idea again.',
+    'e.f2.h': 'Random Review, Rediscover',
+    'e.f2.p': 'The original Random Mode works like flashcards, surfacing a past note at random anytime. Meet old knowledge unexpectedly, spark new thinking and truly internalize it.',
+    'e.f3.h': 'LAN Sync, Safe & Convenient',
+    'e.f3.p': 'Sync notes between devices on the same Wi-Fi without any cloud service. Host on one device, enter its IP on another to merge and sync — everything stays on your private network.',
+    'e.f4.h': 'Text-to-Speech, Listen Anytime',
+    'e.f4.p': 'Built-in TTS reads selected notes with one tap. Listen to your notes on the commute, at the gym or doing chores — knowledge absorption made efficient.',
+    'e.f5.h': 'Powerful Filter & Sort',
+    'e.f5.p': 'Filter notes by custom type or source, sort ascending or descending by time — keep your information organized at a glance.',
+    'e.f6.h': 'Easy Import & Export',
+    'e.f6.p': 'Import and export all notes via a custom file format. Backups and device migrations are effortless.',
+    'e.f7.h': 'Clean Design, Focus on Content',
+    'e.f7.p': 'Modern Material You design with a clean, distraction-free UI, so all your attention stays on your ideas and knowledge.',
+    'e.cta': 'Stop endless collecting, start reviewing effectively. Download EchoNote now and let every idea echo!'
+  };
+
+  const APPS = {
+    tts2web: {
+      name: { zh: 'TTS2Web', en: 'TTS2Web' },
+      title: { zh: 'TTS2Web - 阅读器TTS转局域网网页', en: 'TTS2Web - Reader TTS to LAN Web Pages' },
+      icon: 'assets/tts2web/images/Icon_tts2web512x512.webp',
+      theme: '#c5426d'
+    },
+    touchfilter: {
+      name: { zh: '蓝光过滤&触摸过滤', en: 'Blue Light & Touch Filter' },
+      title: { zh: '蓝光过滤&触摸过滤 - 智能防误触护眼', en: 'Blue Light & Touch Filter - Anti-Mistouch & Eye Protection' },
+      icon: 'assets/touch_filter/images/logo.webp',
+      theme: '#e79a06'
+    },
+    echonote: {
+      name: { zh: 'EchoNote', en: 'EchoNote' },
+      title: { zh: 'EchoNote - 即刻捕捉灵感，回顾知识', en: 'EchoNote - Capture Inspiration, Relive Knowledge' },
+      icon: 'assets/echo_note/images/logo.webp',
+      theme: '#6f5bd6'
+    },
+    renting: {
+      name: { zh: '租房笔记', en: 'Renting Notes' },
+      title: { zh: '租房笔记 - 房源记录与对比工具', en: 'Renting Notes - House Hunting' },
+      icon: 'assets/renting_note/images/logo.webp',
+      theme: '#1878d2'
+    }
+  };
+
+  // ===== 语言 =====
+  let lang = localStorage.getItem('lang');
+  if (lang !== 'zh' && lang !== 'en') {
+    lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  }
+
+  function applyLang(l) {
+    lang = l;
+    localStorage.setItem('lang', l);
+    document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      if (!el.dataset.zhText) el.dataset.zhText = el.textContent;
+      el.textContent = l === 'en' && EN[el.dataset.i18n] ? EN[el.dataset.i18n] : el.dataset.zhText;
+    });
+    document.querySelectorAll('[data-i18n-alt]').forEach(el => {
+      if (!el.dataset.zhAlt) el.dataset.zhAlt = el.getAttribute('alt') || '';
+      el.setAttribute('alt', l === 'en' && EN[el.dataset.i18nAlt] ? EN[el.dataset.i18nAlt] : el.dataset.zhAlt);
+    });
+    document.querySelectorAll('img[data-en-src]').forEach(img => {
+      if (!img.dataset.zhSrc) img.dataset.zhSrc = img.getAttribute('src');
+      img.src = l === 'en' ? img.dataset.enSrc : img.dataset.zhSrc;
+    });
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === l));
+    switchApp(currentApp, false);
+  }
+
+  document.querySelectorAll('.lang-btn').forEach(b =>
+    b.addEventListener('click', () => applyLang(b.dataset.lang))
+  );
+
+  // ===== App 切换 =====
+  let currentApp = location.hash.slice(1);
+  if (!APPS[currentApp]) currentApp = 'tts2web';
+
+  function switchApp(id, scroll = true) {
+    if (!APPS[id]) id = 'tts2web';
+    currentApp = id;
+    const app = APPS[id];
+    document.body.dataset.app = id;
+    document.title = app.title[lang];
+    document.getElementById('favicon').href = app.icon;
+    document.getElementById('theme-color').content = app.theme;
+    document.getElementById('brand-icon').src = app.icon;
+    document.getElementById('brand-name').textContent = app.name[lang];
+    document.querySelectorAll('.tab').forEach(t => {
+      const on = t.dataset.app === id;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on);
+    });
+    document.querySelectorAll('.app-view').forEach(v => { v.hidden = v.id !== 'view-' + id; });
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+    if (scroll) window.scrollTo({ top: 0 });
+  }
+
+  document.querySelectorAll('.tab').forEach(t =>
+    t.addEventListener('click', () => switchApp(t.dataset.app))
+  );
+
+  applyLang(lang);
+
+  // 截图轮播：两侧按钮按单张宽度滚动
+  document.querySelectorAll('.carousel').forEach(c => {
+    const g = c.querySelector('.gallery');
+    const step = () => c.querySelector('figure').offsetWidth + 24;
+    c.querySelector('.prev').addEventListener('click', () => g.scrollBy({ left: -step(), behavior: 'smooth' }));
+    c.querySelector('.next').addEventListener('click', () => g.scrollBy({ left: step(), behavior: 'smooth' }));
+  });
+
+  // 截图灯箱：点击放大，点击遮罩/×/Esc 关闭
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightbox-img');
+  document.querySelectorAll('.gallery img').forEach(img => {
+    img.addEventListener('click', () => {
+      lightboxImg.src = img.src;
+      lightboxImg.alt = img.alt;
+      lightbox.hidden = false;
+      document.body.style.overflow = 'hidden';
+    });
+  });
+  function closeLightbox() {
+    lightbox.hidden = true;
+    document.body.style.overflow = '';
+  }
+  lightbox.addEventListener('click', e => { if (e.target !== lightboxImg) closeLightbox(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !lightbox.hidden) closeLightbox(); });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,11 @@
+"Renting Notes" is a recording and comparison tool designed specifically for house hunters. During the house hunting process, do you often feel overwhelmed and find it difficult to remember the details of each property? This app will help you organize all your viewing information efficiently.
+
+Key Features:
+- Detailed Records: Keep track of landlord info, contact numbers, rent, deposits, and various fees (agency, internet, etc.).
+- Property Details: Includes house type (apartment, house, shared flat, etc.), furnishing status, floor, and room counts.
+- Rating System: Rate properties from multiple dimensions like comfort, space, lighting, hygiene, signal, privacy, and location.
+- Amenities Management: Check off included facilities like balcony, kitchen, fridge, washing machine, air conditioner, etc.
+- Photo Capture: Take photos of the property directly to record its actual appearance.
+- Search and Filter: Quickly find specific rental records via phone numbers.
+
+Whether you're searching for a new home or making a final comparison, "Renting Notes" is your ideal assistant for making smarter, easier rental decisions.
