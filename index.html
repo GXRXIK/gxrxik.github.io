@@ -258,6 +258,9 @@
     text-align: center; padding: 30px 24px;
     font-size: 14px;
   }
+  .footer-privacy { margin-top: 10px; font-size: 13px; }
+  .footer-privacy a { color: #c3cad9; text-decoration: underline; }
+  .footer-privacy a:hover { color: #fff; }
 
   @media (max-width: 640px) {
     .hero { padding: 48px 16px 56px; }
@@ -672,6 +675,7 @@
 
 <footer>
   <p data-i18n="footer.names">TTS2Web · 蓝光过滤&amp;触摸过滤 · EchoNote · 租房笔记</p>
+  <p class="footer-privacy"><a id="privacy-link" href="privacy/tts2web/zh/privacy.md" target="_blank" rel="noopener" data-i18n="footer.privacy">隐私政策</a></p>
 </footer>
 
 <div id="lightbox" hidden>
@@ -685,6 +689,7 @@
     'tab.touchfilter': 'Blue Light & Touch Filter',
     'common.screenshots': 'App Screenshots',
     'footer.names': 'TTS2Web · Blue Light & Touch Filter · EchoNote · Renting Notes',
+    'footer.privacy': 'Privacy Policy',
     'common.download': 'Get it on Google Play',
     'tab.renting': 'Renting Notes',
     'r.hero.name': 'Renting Notes',
@@ -807,24 +812,28 @@
       name: { zh: 'TTS2Web', en: 'TTS2Web' },
       title: { zh: 'TTS2Web - 阅读器TTS转局域网网页', en: 'TTS2Web - Reader TTS to LAN Web Pages' },
       icon: 'assets/tts2web/images/Icon_tts2web512x512.webp',
+      privacy: 'privacy/tts2web',
       theme: '#c5426d'
     },
     touchfilter: {
       name: { zh: '蓝光过滤&触摸过滤', en: 'Blue Light & Touch Filter' },
       title: { zh: '蓝光过滤&触摸过滤 - 智能防误触护眼', en: 'Blue Light & Touch Filter - Anti-Mistouch & Eye Protection' },
       icon: 'assets/touch_filter/images/logo.webp',
+      privacy: 'privacy/app3',
       theme: '#e79a06'
     },
     echonote: {
       name: { zh: 'EchoNote', en: 'EchoNote' },
       title: { zh: 'EchoNote - 即刻捕捉灵感，回顾知识', en: 'EchoNote - Capture Inspiration, Relive Knowledge' },
       icon: 'assets/echo_note/images/logo.webp',
+      privacy: 'privacy/echonote',
       theme: '#6f5bd6'
     },
     renting: {
       name: { zh: '租房笔记', en: 'Renting Notes' },
       title: { zh: '租房笔记 - 房源记录与对比工具', en: 'Renting Notes - House Hunting' },
       icon: 'assets/renting_note/images/logo.webp',
+      privacy: 'privacy/rentingnotes',
       theme: '#1878d2'
     }
   };
@@ -873,6 +882,7 @@
     document.getElementById('theme-color').content = app.theme;
     document.getElementById('brand-icon').src = app.icon;
     document.getElementById('brand-name').textContent = app.name[lang];
+    document.getElementById('privacy-link').href = `${app.privacy}/${lang}/privacy.md`;
     document.querySelectorAll('.tab').forEach(t => {
       const on = t.dataset.app === id;
       t.classList.toggle('active', on);
